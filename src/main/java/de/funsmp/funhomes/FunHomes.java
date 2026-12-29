@@ -14,6 +14,7 @@ import org.bukkit.event.player.*;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.permissions.PermissionAttachmentInfo;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.File;
@@ -84,7 +85,7 @@ public final class FunHomes extends JavaPlugin implements Listener, TabCompleter
             }
             case "home" -> {
                 if (!p.hasPermission("funhomes.use")) { tell(p,"no-permission"); break; }
-                if (args.length == 0) openHomes(p,0);
+                if (args.length == 0) teleportHome(p,p.getUniqueId(),"default");
                 else if (args.length == 1 && args[0].contains(":")) visit(p,args[0]);
                 else if (args.length == 1) teleportHome(p,p.getUniqueId(),normalize(args[0]));
                 else tell(p,"usage-home");
@@ -153,7 +154,7 @@ public final class FunHomes extends JavaPlugin implements Listener, TabCompleter
         if(!p.isOnline())return;
         pending.remove(p.getUniqueId());
         p.teleport(to); lastTeleport.put(p.getUniqueId(),System.currentTimeMillis());
-        p.playSound(p.getLocation(),Sound.ENTITY_ENDERMAN_TELEPORT,1f,1f); tell(p,"teleported");
+        if(cfg.getBoolean("sounds.enabled",true))p.playSound(p.getLocation(),Sound.ENTITY_ENDERMAN_TELEPORT,1f,1f); tell(p,"teleported");
     }
     private final class PendingTeleport extends BukkitRunnable {
         final Player player; final Location target,start; final boolean move,damage; int remaining=cfg.getInt("teleport.delay-seconds",3);
@@ -177,7 +178,7 @@ public final class FunHomes extends JavaPlugin implements Listener, TabCompleter
     private void openHomes(Player p,int page) {
         loadHomes(p.getUniqueId(), homes -> {
             List<Home> values=new ArrayList<>(homes.values()); values.sort(Comparator.comparing(h->h.name));
-            HomesHolder holder=new HomesHolder(page); Inventory inv=Bukkit.createInventory(holder,54,MM.deserialize("<white>Fun</white><aqua>Homes</aqua> <dark_gray>»</dark_gray>"));
+            HomesHolder holder=new HomesHolder(page); Inventory inv=Bukkit.createInventory(holder,54,MM.deserialize(cfg.getString("gui.title","<white>Fun</white><aqua>Homes</aqua> <dark_gray>»</dark_gray>")));
             int start=page*45;
             for(int i=0;i<45 && start+i<values.size();i++){
                 Home h=values.get(start+i); Material mat=Material.RED_BED;
