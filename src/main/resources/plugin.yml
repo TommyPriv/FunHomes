@@ -1,0 +1,43 @@
+name: FunHomes
+version: 1.0.0
+main: de.funsmp.funhomes.FunHomes
+api-version: '26.4'
+description: Homes, teleportation and an inventory interface for FunSMP.
+authors: [TommyPriv]
+commands:
+  sethome:
+    description: Set your current location as a home.
+    usage: /sethome [name]
+    permission: funhomes.sethome
+  home:
+    description: Open or teleport to a home.
+    usage: /home [name|player:name|reload]
+    permission: funhomes.use
+  homes:
+    description: Open your homes menu.
+    permission: funhomes.use
+  delhome:
+    description: Delete one of your homes.
+    usage: /delhome <name>
+    permission: funhomes.delete
+  renamehome:
+    description: Rename one of your homes.
+    usage: /renamehome <old> <new>
+    permission: funhomes.delete
+permissions:
+  funhomes.use:
+    default: true
+  funhomes.sethome:
+    default: true
+  funhomes.delete:
+    default: true
+  funhomes.visit:
+    default: op
+  funhomes.admin:
+    default: op
+    children:
+      funhomes.admin.reload: true
+  funhomes.admin.reload:
+    default: op
+  funhomes.limit.*:
+    default: false
