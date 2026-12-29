@@ -19,14 +19,14 @@ A standalone homes plugin for FunSMP, built for Paper 26.4.1 and Java 25. SQLite
 | Command | Description |
 |---|---|
 | `/sethome [name]` | Save a home (defaults to `default`). |
-| `/home [name]` | Open homes or teleport to a home. |
+| `/home [name]` | Teleport to your default or named home. |
 | `/home player:name` | Visit a shared home with `funhomes.visit`. |
 | `/homes` | Open the paginated GUI. |
 | `/delhome <name>` | Delete a home. |
 | `/renamehome <old> <new>` | Rename a home. |
 | `/home reload` | Reload configuration and messages. |
 
-In the GUI, left-click teleports, right-click toggles public sharing, and shift-click opens the delete confirmation.
+In the GUI, left-click teleports, right-click toggles public sharing, shift + left-click opens delete confirmation, and shift + right-click starts a chat-based rename prompt.
 
 ## Permissions
 | Permission | Default | Purpose |
