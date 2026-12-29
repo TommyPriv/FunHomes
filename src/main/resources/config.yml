@@ -1,0 +1,15 @@
+homes:
+  default-limit: 3
+teleport:
+  cooldown-seconds: 5
+  delay-seconds: 3
+  cancel-on-move: true
+  cancel-on-damage: true
+worlds:
+  whitelist: []
+  blacklist: []
+gui:
+  title: "<white>Fun</white><aqua>Homes</aqua> <dark_gray>»</dark_gray>"
+  rows: 6
+sounds:
+  enabled: true
