@@ -10,7 +10,7 @@ messages:
   not-shared: "<red>This home does not exist or is not shared."
   shared: "<green>Your home is now shared with permitted visitors."
   unshared: "<yellow>Your home is private now."
-  renamed: "<green>Renamed <aqua>{old}</aqua> to <aqua>{new}</aqua>."
+  rename-prompt: "<gray>Type a new name for <aqua>{name}</aqua> in chat, or type <red>cancel</red>."\n  rename-cancelled: "<yellow>Rename cancelled."\n  renamed: "<green>Renamed <aqua>{old}</aqua> to <aqua>{new}</aqua>."
   rename-failed: "<red>Could not rename home. Check the name or whether it already exists."
   usage-home: "<red>Usage: /home [name|player:name]"
   usage-delete: "<red>Usage: /delhome <name>"
