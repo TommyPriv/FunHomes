@@ -11,6 +11,7 @@ import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -27,6 +28,7 @@ public final class FunHomes extends JavaPlugin implements Listener, TabCompleter
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private final Map<UUID, Map<String, Home>> cache = new ConcurrentHashMap<>();
     private final Map<UUID, PendingTeleport> pending = new ConcurrentHashMap<>();
+    private final Map<UUID, String> renamePrompts = new ConcurrentHashMap<>();
     private final ExecutorService databaseExecutor = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "FunHomes-SQLite"); t.setDaemon(true); return t;
     });
@@ -190,7 +192,8 @@ public final class FunHomes extends JavaPlugin implements Listener, TabCompleter
                 lore.add(MM.deserialize("<gray>Shared: "+(h.isPublic?"<green>Yes":"<red>No")));
                 lore.add(MM.deserialize("<yellow>Left-click: teleport"));
                 lore.add(MM.deserialize("<yellow>Right-click: toggle sharing"));
-                lore.add(MM.deserialize("<red>Shift + click: delete"));
+                lore.add(MM.deserialize("<red>Shift + left-click: delete"));
+                lore.add(MM.deserialize("<yellow>Shift + right-click: rename"));
                 meta.lore(lore); item.setItemMeta(meta); inv.setItem(i,item);
             }
             if(page>0) inv.setItem(45,button(Material.ARROW,"<yellow>Previous page"));
@@ -212,7 +215,12 @@ public final class FunHomes extends JavaPlugin implements Listener, TabCompleter
             List<Home> values=new ArrayList<>(homes.values());values.sort(Comparator.comparing(h->h.name));
             int idx=holder.page*45+slot;if(idx>=values.size())return;
             Home h=values.get(idx);
+            if(e.isShiftClick() && e.isRightClick()){
+                if(!p.hasPermission("funhomes.delete")){tell(p,"no-permission");return;}
+                p.closeInventory(); renamePrompts.put(p.getUniqueId(),h.name); tell(p,"rename-prompt","name",h.name); return;
+            }
             if(e.isShiftClick()){
+                if(!p.hasPermission("funhomes.delete")){tell(p,"no-permission");return;}
                 p.closeInventory(); confirmDelete(p,h.name); return;
             }
             if(e.isRightClick()){
@@ -222,6 +230,22 @@ public final class FunHomes extends JavaPlugin implements Listener, TabCompleter
             p.closeInventory();beginTeleport(p,h);
         });
     }
+    @EventHandler public void onRenameChat(AsyncChatEvent e) {
+        UUID uuid=e.getPlayer().getUniqueId();
+        String oldName=renamePrompts.remove(uuid);
+        if(oldName==null)return;
+        e.setCancelled(true);
+        String input=PlainTextComponentSerializer.plainText().serialize(e.message()).trim();
+        Bukkit.getScheduler().runTask(this,()->{
+            Player player=Bukkit.getPlayer(uuid);
+            if(player==null)return;
+            if(input.equalsIgnoreCase("cancel")){tell(player,"rename-cancelled");return;}
+            String newName=normalize(input);
+            if(!validName(newName)){tell(player,"invalid-name");return;}
+            rename(player,oldName,newName);
+        });
+    }
+
     private void confirmDelete(Player p,String name){
         Inventory inv=Bukkit.createInventory(new ConfirmHolder(name),27,MM.deserialize("<white>Fun</white><aqua>Homes</aqua> <dark_gray>»</dark_gray> <red>Delete?"));
         inv.setItem(11,button(Material.LIME_CONCRETE,"<green>Confirm"));
